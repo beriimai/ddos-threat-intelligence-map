@@ -122,7 +122,7 @@ function Marker({
         <meshBasicMaterial color={hovered ? "#f97316" : "#ef4444"} />
       </mesh>
 
-      {/* Circular image at the top */}
+      {/* Severity-colored clickable marker */}
       <group ref={imageGroupRef} position={topPosition}>
         <Html
           transform
@@ -137,24 +137,31 @@ function Marker({
         >
           <div
             className={cn(
-              "cursor-pointer overflow-hidden rounded-full bg-neutral-900 shadow-lg transition-transform duration-200",
-              hovered && "scale-125 shadow-xl ring-1 ring-white/50",
+              "cursor-pointer rounded-full transition-transform duration-200",
+              hovered && "scale-150"
             )}
             style={{
-              width: "8px",
-              height: "8px",
+              width: "10px",
+              height: "10px",
+              backgroundColor:
+                marker.severity === "HIGH"
+                  ? "#ff5263"
+                  : marker.severity === "MEDIUM"
+                    ? "#f5bd68"
+                    : "#57dfc1",
+              border: "1px solid white",
+              boxShadow: `0 0 12px ${
+                marker.severity === "HIGH"
+                  ? "#ff5263"
+                  : marker.severity === "MEDIUM"
+                    ? "#f5bd68"
+                    : "#57dfc1"
+              }`,
             }}
             onMouseEnter={handlePointerEnter}
             onMouseLeave={handlePointerLeave}
             onClick={handleClick}
-          >
-            <img
-              src={marker.src}
-              alt={marker.label || "Marker"}
-              className="h-full w-full object-cover"
-              draggable={false}
-            />
-          </div>
+          />
         </Html>
       </group>
     </group>

@@ -423,3 +423,39 @@ button {
     height: 350px !important;
   }
 }
+
+
+.severity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.filter-button {
+  padding: 8px 12px;
+  border: 1px solid #263447;
+  border-radius: 6px;
+  background: #0a1019;
+  color: #9aa9bd;
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  border-color: #52708f;
+  color: #ffffff;
+}
+
+.filter-button.active {
+  border-color: #397e89;
+  background: #132b35;
+  color: #72e4d5;
+}
+
+.empty-state {
+  padding: 20px 8px;
+  color: #8b9aaf;
+  font-size: 12px;
+}
