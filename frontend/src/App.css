@@ -14,7 +14,8 @@ body {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-button {
+button,
+input {
   font: inherit;
 }
 
@@ -101,6 +102,10 @@ button {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  background: #f3bd76;
+}
+
+.status-dot.connected {
   background: #65dfc6;
 }
 
@@ -174,6 +179,10 @@ button {
   color: #ff777f;
 }
 
+.green-text {
+  color: #65dfc6;
+}
+
 .amber-text {
   color: #f3bd76;
   font-size: 20px !important;
@@ -217,8 +226,12 @@ button {
   margin-top: 12px;
   overflow: hidden;
   border-radius: 10px;
-  background:
-    radial-gradient(ellipse at center, #142637 0%, #0b1420 47%, #0c121d 75%);
+  background: radial-gradient(
+    ellipse at center,
+    #142637 0%,
+    #0b1420 47%,
+    #0c121d 75%
+  );
 }
 
 .threat-globe {
@@ -383,6 +396,281 @@ button {
   font-size: 9px;
 }
 
+.severity-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.filter-button {
+  padding: 8px 12px;
+  border: 1px solid #263447;
+  border-radius: 6px;
+  background: #0a1019;
+  color: #9aa9bd;
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+}
+
+.filter-button:hover {
+  border-color: #52708f;
+  color: #ffffff;
+}
+
+.filter-button.active {
+  border-color: #397e89;
+  background: #132b35;
+  color: #72e4d5;
+}
+
+.filter-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  padding: 20px 8px;
+  color: #8b9aaf;
+  font-size: 12px;
+}
+
+.error-message {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid #63313b;
+  border-radius: 7px;
+  background: #24131a;
+  color: #ff8993;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* IP reputation search */
+
+.reputation-panel {
+  margin-bottom: 18px;
+}
+
+.ip-search-form {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ip-search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #263447;
+  border-radius: 7px;
+  outline: none;
+  background: #080e17;
+  color: #e6edf7;
+  font-size: 12px;
+}
+
+.ip-search-form input::placeholder {
+  color: #65758b;
+}
+
+.ip-search-form input:focus {
+  border-color: #397e89;
+  box-shadow: 0 0 0 2px #397e8925;
+}
+
+.ip-search-form button {
+  padding: 12px 19px;
+  border: 1px solid #397e89;
+  border-radius: 7px;
+  background: #12313a;
+  color: #72e4d5;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+}
+
+.ip-search-form button:hover {
+  background: #19434c;
+}
+
+.ip-search-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.search-status {
+  margin-top: 15px;
+  color: #8bd8e9;
+  font-size: 11px;
+}
+
+.reputation-result {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #26394b;
+  border-radius: 10px;
+  background: #090f19;
+}
+
+.reputation-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reputation-result-heading h4 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.4px;
+}
+
+.reputation-label {
+  padding: 8px 10px;
+  border: 1px solid;
+  border-radius: 6px;
+  font-size: 9px;
+  letter-spacing: 0.6px;
+}
+
+.reputation-label.high {
+  border-color: #713540;
+  background: #29171d;
+  color: #ff8993;
+}
+
+.reputation-label.medium {
+  border-color: #70552f;
+  background: #261e12;
+  color: #f5bd68;
+}
+
+.reputation-label.low {
+  border-color: #326456;
+  background: #10251f;
+  color: #72d9b5;
+}
+
+.reputation-label.neutral {
+  border-color: #34485b;
+  background: #15202d;
+  color: #a9bfd5;
+}
+
+.confidence-section {
+  margin-top: 25px;
+}
+
+.confidence-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #8b9aaf;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+}
+
+.confidence-heading strong {
+  color: #e6edf7;
+  font-size: 21px;
+}
+
+.confidence-track {
+  height: 9px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #1b2837;
+}
+
+.confidence-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.confidence-fill.high {
+  background: #ff6978;
+}
+
+.confidence-fill.medium {
+  background: #f5bd68;
+}
+
+.confidence-fill.low {
+  background: #57dfc1;
+}
+
+.confidence-fill.neutral {
+  background: #718198;
+}
+
+.reputation-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.reputation-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #202c3b;
+  border-radius: 7px;
+  background: #0c1420;
+}
+
+.reputation-stats span,
+.reputation-last-reported span {
+  color: #75869e;
+  font-size: 9px;
+  letter-spacing: 0.7px;
+}
+
+.reputation-stats strong {
+  overflow-wrap: anywhere;
+  color: #dce6f3;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reputation-last-reported {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #202c3b;
+}
+
+.reputation-last-reported strong {
+  color: #b4c2d3;
+  font-size: 11px;
+}
+
+.whitelist-message {
+  margin: 16px 0 0;
+  padding: 11px;
+  border: 1px solid #326456;
+  border-radius: 6px;
+  background: #10251f;
+  color: #72d9b5;
+  font-size: 11px;
+}
+
+.refresh-button {
+  margin-top: 15px;
+}
+
 @media (max-width: 900px) {
   .dashboard {
     padding: 18px;
@@ -422,40 +710,20 @@ button {
   .threat-globe {
     height: 350px !important;
   }
-}
 
+  .ip-search-form {
+    flex-direction: column;
+  }
 
-.severity-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
+  .ip-search-form button {
+    min-height: 42px;
+  }
 
-.filter-button {
-  padding: 8px 12px;
-  border: 1px solid #263447;
-  border-radius: 6px;
-  background: #0a1019;
-  color: #9aa9bd;
-  font-size: 10px;
-  letter-spacing: 0.7px;
-  cursor: pointer;
-}
+  .reputation-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.filter-button:hover {
-  border-color: #52708f;
-  color: #ffffff;
-}
-
-.filter-button.active {
-  border-color: #397e89;
-  background: #132b35;
-  color: #72e4d5;
-}
-
-.empty-state {
-  padding: 20px 8px;
-  color: #8b9aaf;
-  font-size: 12px;
+  .reputation-result {
+    padding: 14px;
+  }
 }

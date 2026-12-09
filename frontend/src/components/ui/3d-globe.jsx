@@ -32,135 +32,133 @@ function latLngToVector3(lat, lng, radius) {
   return new THREE.Vector3(x, y, z);
 }
 
-function Marker({
-  marker,
-  radius,
-  defaultSize,
-  onClick,
-  onHover
-}) {
+function Marker({ marker, radius, defaultSize, onClick, onHover }) {
   const [hovered, setHovered] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const groupRef = useRef(null);
-  const imageGroupRef = useRef(null);
+  const markerGroupRef = useRef(null);
   const { camera } = useThree();
 
-  // Surface position (where the line starts)
-  const surfacePosition = useMemo(() => {
-    return latLngToVector3(marker.lat, marker.lng, radius * 1.001);
-  }, [marker.lat, marker.lng, radius]);
+  const surfacePosition = useMemo(
+    () => latLngToVector3(marker.lat, marker.lng, radius * 1.001),
+    [marker.lat, marker.lng, radius]
+  );
 
-  // Top of the line (where the image is) - positioned further out to prevent going inside globe
-  const topPosition = useMemo(() => {
-    return latLngToVector3(marker.lat, marker.lng, radius * 1.18);
-  }, [marker.lat, marker.lng, radius]);
+  const topPosition = useMemo(
+    () => latLngToVector3(marker.lat, marker.lng, radius * 1.18),
+    [marker.lat, marker.lng, radius]
+  );
 
   const lineHeight = topPosition.distanceTo(surfacePosition);
 
-  // Check if marker is facing the camera
+  // Hide markers on the far side of Earth. Read the actual 3D marker group's
+  // world position so visibility and the clickable HTML marker stay aligned.
   useFrame(() => {
-    if (!imageGroupRef.current) return;
+    if (!markerGroupRef.current) return;
 
-    // Get the world position of the image (the positioned element)
     const worldPos = new THREE.Vector3();
-    imageGroupRef.current.getWorldPosition(worldPos);
-
-    // Direction from globe center (0,0,0) to marker
-    const markerDirection = worldPos.clone().normalize();
-
-    // Direction from globe center to camera
+    markerGroupRef.current.getWorldPosition(worldPos);
+    const markerDirection = worldPos.normalize();
     const cameraDirection = camera.position.clone().normalize();
+    const nextVisible = markerDirection.dot(cameraDirection) > 0.1;
 
-    // Dot product: positive means facing camera, negative means behind
-    const dot = markerDirection.dot(cameraDirection);
-
-    // Show marker only if it's facing the camera (stricter threshold)
-    setIsVisible(dot > 0.1);
+    setIsVisible((current) => current === nextVisible ? current : nextVisible);
   });
 
-  const handlePointerEnter = useCallback(() => {
+  const markerColor =
+    marker.severity === "HIGH"
+      ? "#ff5263"
+      : marker.severity === "MEDIUM"
+        ? "#f5bd68"
+        : "#57dfc1";
+
+  const handlePointerEnter = useCallback((event) => {
+    event.stopPropagation();
     setHovered(true);
     onHover?.(marker);
   }, [marker, onHover]);
 
-  const handlePointerLeave = useCallback(() => {
+  const handlePointerLeave = useCallback((event) => {
+    event.stopPropagation();
     setHovered(false);
     onHover?.(null);
   }, [onHover]);
 
-  const handleClick = useCallback(() => {
+  const handleMarkerPointerDown = useCallback((event) => {
+    // Prevent OrbitControls from interpreting a marker click as globe dragging.
+    event.stopPropagation();
+  }, []);
+
+  const handleMarkerClick = useCallback((event) => {
+    event.preventDefault();
+    event.stopPropagation();
     onClick?.(marker);
   }, [marker, onClick]);
 
-  // Calculate line center and orientation
   const { lineCenter, lineQuaternion } = useMemo(() => {
     const center = surfacePosition.clone().lerp(topPosition, 0.5);
-
-    // Calculate rotation to align cylinder with the direction from surface to top
     const direction = topPosition.clone().sub(surfacePosition).normalize();
-    const quaternion = new THREE.Quaternion();
-    quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-
+    const quaternion = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0),
+      direction
+    );
     return { lineCenter: center, lineQuaternion: quaternion };
   }, [surfacePosition, topPosition]);
 
   return (
-    <group ref={groupRef} visible={isVisible}>
-      {/* Pin line from surface to image - properly oriented */}
+    <group visible={isVisible}>
+      {/* Decorative pin line: intentionally has no pointer handlers. */}
       <mesh position={lineCenter} quaternion={lineQuaternion}>
         <cylinderGeometry args={[0.003, 0.003, lineHeight, 8]} />
         <meshBasicMaterial
           color={hovered ? "#ffffff" : "#94a3b8"}
           transparent
           opacity={hovered ? 0.9 : 0.6}
+          depthWrite={false}
         />
       </mesh>
 
-      {/* Pin point at the surface */}
+      {/* Decorative pin at the geographic surface. */}
       <mesh position={surfacePosition} quaternion={lineQuaternion}>
         <coneGeometry args={[0.015, 0.04, 8]} />
-        <meshBasicMaterial color={hovered ? "#f97316" : "#ef4444"} />
+        <meshBasicMaterial color={hovered ? "#f97316" : markerColor} />
       </mesh>
 
-      {/* Severity-colored clickable marker */}
-      <group ref={imageGroupRef} position={topPosition}>
+      {/* The visible HTML square itself owns the click target. No separate
+          invisible sphere is used, so the hit area cannot drift away from it. */}
+      <group ref={markerGroupRef} position={topPosition}>
         <Html
-          transform
           center
-          sprite
-          distanceFactor={10}
+          zIndexRange={[100, 0]}
           style={{
             pointerEvents: isVisible ? "auto" : "none",
             opacity: isVisible ? 1 : 0,
             transition: "opacity 0.15s ease-out",
+            userSelect: "none",
           }}
         >
-          <div
-            className={cn(
-              "cursor-pointer rounded-full transition-transform duration-200",
-              hovered && "scale-150"
-            )}
+          <button
+            type="button"
+            aria-label={`Inspect ${marker.ip || marker.label || "globe indicator"}`}
+            title={`Inspect ${marker.ip || marker.label || "indicator"}`}
+            onPointerDown={handleMarkerPointerDown}
+            onPointerEnter={handlePointerEnter}
+            onPointerLeave={handlePointerLeave}
+            onClick={handleMarkerClick}
             style={{
-              width: "10px",
-              height: "10px",
-              backgroundColor:
-                marker.severity === "HIGH"
-                  ? "#ff5263"
-                  : marker.severity === "MEDIUM"
-                    ? "#f5bd68"
-                    : "#57dfc1",
-              border: "1px solid white",
-              boxShadow: `0 0 12px ${
-                marker.severity === "HIGH"
-                  ? "#ff5263"
-                  : marker.severity === "MEDIUM"
-                    ? "#f5bd68"
-                    : "#57dfc1"
-              }`,
+              display: "block",
+              width: hovered ? 22 : 18,
+              height: hovered ? 22 : 18,
+              padding: 0,
+              border: "2px solid #ffffff",
+              borderRadius: 1,
+              background: markerColor,
+              boxShadow: `0 0 ${hovered ? 22 : 14}px ${markerColor}`,
+              cursor: "pointer",
+              transform: "translateZ(0)",
+              transition: "width 120ms ease, height 120ms ease, box-shadow 120ms ease",
+              pointerEvents: "auto",
+              touchAction: "manipulation",
             }}
-            onMouseEnter={handlePointerEnter}
-            onMouseLeave={handlePointerLeave}
-            onClick={handleClick}
           />
         </Html>
       </group>
@@ -204,8 +202,9 @@ function RotatingGlobe({
   
   // Create curved connections between consecutive sample locations
   const arcs = useMemo(() => {
-    return markers.slice(0, -1).map((marker, index) => {
-      const nextMarker = markers[index + 1];
+    const arcMarkers = markers.filter((marker) => !marker.isReputation);
+    return arcMarkers.slice(0, -1).map((marker, index) => {
+      const nextMarker = arcMarkers[index + 1];
 
       const start = latLngToVector3(
         marker.lat,
